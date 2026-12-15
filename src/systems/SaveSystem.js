@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   musicEnabled: true,
   volume: 0.65,
   showMinimap: true,
+  touchControls: 'auto',
 };
 
 export class SaveSystem {

@@ -166,8 +166,10 @@ export class ModalManager {
           <div>
             <h3 class="rpg-title" style="font-size:1rem; margin-bottom:4px;">Controls</h3>
             <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
-              <div><strong>WASD / Arrow Keys:</strong> Move hero</div>
+              <div><strong>WASD / Arrow Keys:</strong> Move hero (PC)</div>
               <div><strong>E:</strong> Interact / Talk / Examine / Fight</div>
+              <div><strong>Virtual Joystick:</strong> Move hero (Touch)</div>
+              <div><strong>Action Button / Tap:</strong> Talk / Open / Fight (Touch)</div>
               <div><strong>I:</strong> Inventory & Equipment</div>
               <div><strong>J:</strong> Quest & Discovery Journal</div>
               <div><strong>M:</strong> Kingdom World Map</div>
@@ -207,6 +209,16 @@ export class ModalManager {
           <div class="list-row">
             <span>Show HUD Minimap</span>
             <button class="rpg-btn rpg-btn-sm" id="toggle-minimap">${settings.showMinimap ? 'Visible' : 'Hidden'}</button>
+          </div>
+          <div class="list-row">
+            <span>Touch Joystick &amp; Action Controls</span>
+            <button class="rpg-btn rpg-btn-sm" id="toggle-touch-controls">${
+              settings.touchControls === 'on'
+                ? 'Always On'
+                : settings.touchControls === 'off'
+                  ? 'Off'
+                  : 'Auto (Touch)'
+            }</button>
           </div>
           <div style="border-top:1px solid var(--gold-dark); padding-top:12px;">
             <h3 class="rpg-title" style="font-size:0.98rem; margin-bottom:8px;">Save Data Management</h3>
@@ -255,6 +267,16 @@ export class ModalManager {
     modal.box.querySelector('#toggle-minimap').addEventListener('click', (e) => {
       settings.showMinimap = !settings.showMinimap;
       e.target.textContent = settings.showMinimap ? 'Visible' : 'Hidden';
+      refreshSave();
+      AudioManager.playClick();
+    });
+
+    const touchOrder = ['auto', 'on', 'off'];
+    const touchLabels = { auto: 'Auto (Touch)', on: 'Always On', off: 'Off' };
+    modal.box.querySelector('#toggle-touch-controls')?.addEventListener('click', (e) => {
+      const idx = touchOrder.indexOf(settings.touchControls || 'auto');
+      settings.touchControls = touchOrder[(idx + 1) % touchOrder.length];
+      e.target.textContent = touchLabels[settings.touchControls];
       refreshSave();
       AudioManager.playClick();
     });

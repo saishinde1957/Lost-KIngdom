@@ -40,6 +40,7 @@ export class WorldScene extends Phaser.Scene {
     this.gameState = this.registry.get('gameState');
     this.hud = new HUDManager(this.gameState, {
       onReturnTitle: () => this.returnToTitle(),
+      onAction: () => this.handleActionTrigger(),
     });
     this.hud.mount();
 
@@ -163,6 +164,13 @@ export class WorldScene extends Phaser.Scene {
     if (this.onKeyDown) {
       window.removeEventListener('keydown', this.onKeyDown);
       this.onKeyDown = null;
+    }
+  }
+
+  handleActionTrigger() {
+    if (this.isUiBlocked()) return;
+    if (this.currentNearest) {
+      this.triggerInteractable(this.currentNearest);
     }
   }
 
@@ -674,6 +682,7 @@ export class WorldScene extends Phaser.Scene {
     this.playerSprite.setDepth(this.playerSprite.y);
 
     if (this.isUiBlocked()) {
+      this.hud.resetTouchInput();
       this.playerSprite.setVelocity(0, 0);
       this.playerSprite.anims.stop();
       for (const item of this.interactables) {
@@ -697,6 +706,12 @@ export class WorldScene extends Phaser.Scene {
     if (vx !== 0 && vy !== 0) {
       vx *= 0.7071;
       vy *= 0.7071;
+    } else if (vx === 0 && vy === 0) {
+      const joy = this.hud.getMoveVector();
+      if (joy.x !== 0 || joy.y !== 0) {
+        vx = joy.x;
+        vy = joy.y;
+      }
     }
 
     this.playerSprite.setVelocity(vx * speed, vy * speed);
@@ -757,7 +772,7 @@ export class WorldScene extends Phaser.Scene {
     }
 
     this.currentNearest = nearest;
-    this.hud.setInteractPrompt(nearest ? nearest.prompt : null);
+    this.hud.setInteractPrompt(nearest ? nearest.prompt : null, nearest?.type ?? null);
   }
 
   updateEnemies(time, delta) {

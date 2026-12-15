@@ -24,7 +24,15 @@ const config = {
       debug: false,
     },
   },
+  input: {
+    activePointers: 3,
+  },
   scene: [BootScene, PreloadScene, TitleScene, WorldScene, BattleScene],
 };
+
+// Prevent iOS/mobile pinch-zoom and double-tap zoom gestures during gameplay
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
 
 window.__LOST_KINGDOM_GAME__ = new Phaser.Game(config);
