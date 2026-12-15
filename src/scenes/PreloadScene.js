@@ -13,7 +13,13 @@ const DIRECTIONAL_NPCS = new Set([
   'royal_librarian',
 ]);
 
-const HI_RES_DIRECTIONAL_ENEMIES = new Set(['forest_goblin', 'river_serpent', 'water_wraith']);
+const HI_RES_DIRECTIONAL_ENEMIES = new Set([
+  'forest_goblin',
+  'river_serpent',
+  'water_wraith',
+  'giant_crab',
+  'royal_guard',
+]);
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {

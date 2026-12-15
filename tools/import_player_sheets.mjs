@@ -287,7 +287,10 @@ function resampleSpriteTo48(img, box, targetScale, dxOffset = 0, dyOffset = 0, o
   const headLocalX = Math.round((box.headCx - box.x0) * targetScale);
   const footLocalY = Math.round((box.footY1 - box.y0) * targetScale);
   const footAnchorY = opts.footAnchorY ?? 45;
-  const ox = Math.round(fSize / 2) - headLocalX + dxOffset;
+  let ox = Math.round(fSize / 2) - headLocalX + dxOffset;
+  if (dstW <= fSize - 4) {
+    ox = Math.max(2, Math.min(fSize - dstW - 2, ox));
+  }
   const oy = footAnchorY - footLocalY + dyOffset;
 
   for (let dy = 0; dy < dstH; dy++) {
@@ -782,5 +785,19 @@ if (BATCH_NEW || process.argv.includes('--wraith') || process.argv.includes('--a
   importEnemySheet('water_wraith', 'Pixel_art_water_wraith_sprite_eb8c7075_2K.png', {
     slashColors: [[210, 248, 255], [100, 215, 255], [40, 135, 225]],
     mirrorDownLegs: false,
+  });
+}
+if (BATCH_NEW || process.argv.includes('--crab') || process.argv.includes('--all')) {
+  importEnemySheet('giant_crab', 'Pixel_art_crab_character_sprite_adae8295_2K.png', {
+    slashColors: [[255, 215, 195], [240, 95, 75], [165, 40, 35]],
+    mirrorDownLegs: false,
+  });
+}
+if (BATCH_NEW || process.argv.includes('--guard') || process.argv.includes('--all')) {
+  importEnemySheet('royal_guard', 'Pixel_art_royal_guard_sprite_d4c96920_2K.png', {
+    targetPxH: 82,
+    footAnchorY: 92,
+    slashColors: [[235, 248, 255], [120, 195, 255], [55, 115, 210]],
+    mirrorDownLegs: true,
   });
 }

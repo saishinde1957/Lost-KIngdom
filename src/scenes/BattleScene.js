@@ -45,7 +45,7 @@ export class BattleScene extends Phaser.Scene {
       .setScale(2.8);
     this.playerSprite.play(`${this.cls.spriteKey}_battle_idle`);
 
-    const enemyScale = ['forest_goblin', 'river_serpent', 'water_wraith'].includes(this.enemy.key)
+    const enemyScale = ['forest_goblin', 'river_serpent', 'water_wraith', 'giant_crab', 'royal_guard'].includes(this.enemy.key)
       ? 1.6
       : BOSS_KEYS.has(this.enemy.key)
         ? 2.8
