@@ -1,0 +1,135 @@
+export const NPCS = {
+  Village: [
+    {
+      key: 'village_elder',
+      name: 'Village Elder',
+      role: 'Quest Giver',
+      spriteKey: 'npc_village_elder',
+      portraitKey: 'portrait_village_elder',
+      dialogue:
+        'The kingdom is fading. Find the Forest Sigil, then seek the relics of river and mountain.',
+      startsQuest: 'The First Relic',
+      tx: 14,
+      ty: 8,
+    },
+    {
+      key: 'blacksmith',
+      name: 'Blacksmith',
+      role: 'Master Forger',
+      spriteKey: 'npc_blacksmith',
+      portraitKey: 'portrait_blacksmith',
+      dialogue:
+        'A good weapon is worth its weight in gold. Bring me iron ore and I may improve your blade.',
+      type: 'blacksmith',
+      tx: 7,
+      ty: 13,
+    },
+    {
+      key: 'merchant',
+      name: 'Merchant',
+      role: 'Potion Peddler',
+      spriteKey: 'npc_merchant',
+      portraitKey: 'portrait_merchant',
+      dialogue: 'Health Potions cost 20 gold. Mana Potions cost 25 gold.',
+      type: 'shop',
+      tx: 22,
+      ty: 13,
+    },
+    {
+      key: 'village_guard',
+      name: 'Village Guard',
+      role: 'Gate Sentinel',
+      spriteKey: 'npc_village_guard',
+      portraitKey: 'portrait_village_guard',
+      dialogue: 'The Forest lies west. Do not underestimate the wolves.',
+      tx: 4,
+      ty: 10,
+    },
+  ],
+  Forest: [
+    {
+      key: 'lost_ranger',
+      name: 'Lost Ranger',
+      role: 'Wilderness Scout',
+      spriteKey: 'npc_lost_ranger',
+      portraitKey: 'portrait_lost_ranger',
+      dialogue:
+        'The runes answer to the word hidden in the moonlit trees. Watch the ancient shrine.',
+      tx: 23,
+      ty: 9,
+    },
+  ],
+  River: [
+    {
+      key: 'fisherman',
+      name: 'Fisherman',
+      role: 'River Guide',
+      spriteKey: 'npc_fisherman',
+      portraitKey: 'portrait_fisherman',
+      dialogue: 'The river follows the sun: first east, then south, then west.',
+      tx: 9,
+      ty: 8,
+    },
+  ],
+  Mountains: [
+    {
+      key: 'mountain_hermit',
+      name: 'Mountain Hermit',
+      role: 'Peak Sage',
+      spriteKey: 'npc_mountain_hermit',
+      portraitKey: 'portrait_mountain_hermit',
+      dialogue:
+        'The old mountain inscription reads: F R O S T. The Cave is not far from the forest path.',
+      tx: 10,
+      ty: 14,
+    },
+  ],
+  Cave: [
+    {
+      key: 'treasure_hunter',
+      name: 'Treasure Hunter',
+      role: 'Delver',
+      spriteKey: 'npc_treasure_hunter',
+      portraitKey: 'portrait_treasure_hunter',
+      dialogue: "The old door's code is carved into the stalagmites: 2-7-1.",
+      tx: 11,
+      ty: 6,
+    },
+  ],
+  Castle: [
+    {
+      key: 'royal_spirit',
+      name: 'Royal Spirit',
+      role: 'Fallen Courtier',
+      spriteKey: 'npc_royal_spirit',
+      portraitKey: 'portrait_royal_spirit',
+      dialogue:
+        "The three relics can open the Royal Seal. The King's key lies beyond the throne puzzle.",
+      tx: 11,
+      ty: 11,
+    },
+    {
+      key: 'royal_librarian',
+      name: 'Royal Librarian',
+      role: 'Keeper of Tomes',
+      spriteKey: 'npc_royal_librarian',
+      portraitKey: 'portrait_royal_librarian',
+      dialogue: 'The royal seal answers to the word CROWN.',
+      tx: 21,
+      ty: 7,
+    },
+  ],
+  Dungeon: [
+    {
+      key: 'prisoner_spirit',
+      name: 'Prisoner Spirit',
+      role: 'Ancient Captive',
+      spriteKey: 'npc_prisoner_spirit',
+      portraitKey: 'portrait_prisoner_spirit',
+      dialogue:
+        'The Fallen King fears the three relics. Activate the altar before facing him.',
+      tx: 11,
+      ty: 6,
+    },
+  ],
+};
