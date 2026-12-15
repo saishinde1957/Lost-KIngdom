@@ -65,6 +65,8 @@ if (isTouch) {
   let lastTop = -1;
   let lastBottom = -1;
   let lastControlsH = -1;
+  let lastTargetW = 960;
+  let lastTargetH = 540;
   let queued = false;
   let dispatchingResize = false;
 
@@ -75,8 +77,26 @@ if (isTouch) {
     return rect.width > 0 && rect.height > 0;
   };
 
+  let hooksBound = false;
+  function bindSceneLifecycleHooks(game) {
+    if (hooksBound || !game?.scene) return;
+    const worldScene = game.scene.getScene('WorldScene');
+    if (!worldScene) return;
+    hooksBound = true;
+    worldScene.events.on('shutdown', () => {
+      lastTargetW = 960;
+      lastTargetH = 540;
+      if (game.scale && (game.scale.width !== 960 || game.scale.height !== 540)) {
+        game.scale.setGameSize(960, 540);
+        game.scale.refresh();
+      }
+    });
+  }
+
   function layout() {
     queued = false;
+    const game = window.__LOST_KINGDOM_GAME__;
+    bindSceneLifecycleHooks(game);
     const vh = window.innerHeight || document.documentElement.clientHeight;
     let controlsTop = vh;
     for (const sel of CONTROLS_ROW_SELECTORS) {
@@ -86,7 +106,8 @@ if (isTouch) {
       });
     }
     const controlsH = controlsTop < vh ? Math.max(118, Math.round(vh - controlsTop + 8)) : 134;
-    if (controlsH !== lastControlsH) {
+    const hadControlsShift = controlsH !== lastControlsH;
+    if (hadControlsShift) {
       lastControlsH = controlsH;
       root.style.setProperty('--controls-h', `${controlsH}px`);
     }
@@ -110,17 +131,44 @@ if (isTouch) {
     const bottom = Math.max(0, vh - bottomEdge);
     const roundedTop = Math.max(0, Math.round(top));
     const roundedBottom = Math.max(0, Math.round(bottom));
-    if (roundedTop === lastTop && roundedBottom === lastBottom) return;
 
-    lastTop = roundedTop;
-    lastBottom = roundedBottom;
     root.style.setProperty('--game-top', `${roundedTop}px`);
     root.style.setProperty('--game-bottom', `${roundedBottom}px`);
 
-    const game = window.__LOST_KINGDOM_GAME__;
-    if (game?.scale?.refresh) {
+    const container = document.getElementById('phaser-container');
+    const cRect = container?.getBoundingClientRect();
+    const cw = cRect?.width || window.innerWidth;
+    const ch = Math.max(240, vh - roundedTop - roundedBottom);
+    const isWorld = Boolean(game?.scene?.isActive('WorldScene'));
+    let targetW = 960;
+    let targetH = 540;
+    if (isWorld && cw > 0 && ch > 0 && ch > cw * 0.6) {
+      targetW = 600;
+      targetH = Math.max(360, Math.min(920, Math.round(targetW * (ch / cw))));
+    }
+
+    if (
+      roundedTop === lastTop &&
+      roundedBottom === lastBottom &&
+      targetW === lastTargetW &&
+      targetH === lastTargetH
+    ) {
+      return;
+    }
+
+    lastTop = roundedTop;
+    lastBottom = roundedBottom;
+    lastTargetW = targetW;
+    lastTargetH = targetH;
+
+    if (game?.scale) {
+      game.scale.setParentSize(Math.round(cw), Math.round(ch));
+      if (game.scale.width !== targetW || game.scale.height !== targetH) {
+        game.scale.setGameSize(targetW, targetH);
+      }
       game.scale.refresh();
     }
+    if (hadControlsShift) queueLayout();
     dispatchingResize = true;
     try {
       window.dispatchEvent(new Event('resize'));
