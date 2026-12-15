@@ -1,0 +1,189 @@
+html.is-touch,
+html.is-touch body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  background: #0b1230;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html.is-touch #game-shell {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Game view sits between the top HUD and the bottom controls, centered */
+html.is-touch #phaser-container {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--game-top, 0px);
+  bottom: var(--game-bottom, 0px);
+  height: auto;
+  overflow: hidden;
+}
+
+html.is-touch #phaser-container canvas {
+  image-rendering: pixelated;
+  display: block;
+  margin: 0 !important;
+}
+
+#start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: radial-gradient(circle at center, #182348 0%, #0b1230 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #e8c872;
+  font-family: 'Cinzel', Georgia, serif;
+  text-align: center;
+  padding: 20px;
+}
+
+#start-screen h1 {
+  font-size: clamp(1.6rem, 4.2vh, 2.5rem);
+  letter-spacing: 0.08em;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+
+#start-btn {
+  padding: 14px 28px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 18px;
+  min-height: 48px;
+  background: linear-gradient(180deg, #8c6223 0%, #5b3d12 100%);
+  color: #fff6dc;
+  border: 2px solid #f4d37a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Landscape phone: ask the player to turn back to portrait */
+#rotate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #0b1230;
+  color: #e8c872;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  html.is-touch #rotate {
+    display: flex;
+  }
+}
+
+#fs-btn {
+  position: fixed;
+  top: 6px;
+  right: 6px;
+  z-index: 900;
+  width: 36px;
+  height: 36px;
+  opacity: 0.65;
+  background: #0b1230;
+  color: #e8c872;
+  border: 1px solid #c9a24a;
+  border-radius: 6px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+@media (pointer: coarse) and (orientation: portrait) {
+  html.is-touch .rpg-btn {
+    min-height: 44px;
+  }
+
+  html.is-touch.fs-btn-visible .hud-top {
+    padding-right: 40px;
+  }
+
+  html.is-touch.fs-btn-visible .battle-top-bars {
+    padding-right: 40px;
+  }
+
+  /* Place the action bar in its own row directly above the joystick / ACT row */
+  html.is-touch body .hud-bottom {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    bottom: calc(var(--controls-h, 134px) + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    padding: 0;
+  }
+
+  html.is-touch body .hud-actions {
+    justify-content: center;
+    flex-wrap: nowrap;
+    padding: 4px 5px;
+    gap: 4px;
+    max-width: calc(100vw - 12px);
+  }
+
+  html.is-touch body .hud-actions .rpg-btn-sm {
+    min-height: 44px;
+    padding: 4px 6px;
+    font-size: clamp(9.5px, 2.5vw, 12px);
+    white-space: nowrap;
+  }
+
+  /* Toast sits cleanly inside the lower edge of the free game band above action bar */
+  html.is-touch .interact-toast {
+    bottom: calc(var(--controls-h, 134px) + 60px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
+    font-size: 0.8rem;
+  }
+
+  /* Dialogue & Modals */
+  html.is-touch .dialogue-box {
+    bottom: calc(var(--controls-h, 134px) + 62px + env(safe-area-inset-bottom));
+    max-height: 42dvh;
+    overflow-y: auto;
+  }
+
+  /* Battle Portrait Layout: stats at top, commands & log at bottom, arena cleanly centered */
+  html.is-touch .battle-overlay {
+    padding: 6px;
+  }
+
+  html.is-touch .battle-top-bars {
+    gap: 6px;
+  }
+
+  html.is-touch .battle-actions-grid .rpg-btn {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: clamp(11px, 3vw, 14px);
+  }
+
+  html.is-touch .battle-log-box {
+    max-height: 76px;
+    overflow-y: auto;
+    touch-action: pan-y;
+    font-size: clamp(11px, 3vw, 14px);
+  }
+}
