@@ -1025,7 +1025,7 @@ body.touch-controls-active .rpg-btn-sm {
 }
 
 /* Touch & Portrait Responsive Layout */
-@media (max-width: 780px) {
+@media (max-width: 780px) and (orientation: portrait), (max-width: 560px) {
   .hud-top {
     top: max(6px, env(safe-area-inset-top));
     left: 6px;
@@ -1065,12 +1065,39 @@ body.touch-controls-active .rpg-btn-sm {
   }
 
   .hud-minimap-box {
-    width: 122px;
+    width: 118px;
     padding: 5px;
   }
 
+  .mobile-joystick-zone {
+    width: 118px;
+    height: 118px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: max(8px, env(safe-area-inset-left));
+  }
+
+  .mobile-joystick-base {
+    width: 98px;
+    height: 98px;
+  }
+
+  .mobile-joystick-knob {
+    width: 40px;
+    height: 40px;
+  }
+
+  .mobile-action-wrap {
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: max(12px, env(safe-area-inset-right));
+  }
+
+  .mobile-action-btn {
+    width: 74px;
+    height: 74px;
+  }
+
   body.touch-controls-active .hud-bottom {
-    bottom: 146px;
+    bottom: 134px;
     left: 6px;
     right: 6px;
     justify-content: center;
@@ -1092,13 +1119,13 @@ body.touch-controls-active .rpg-btn-sm {
   }
 
   body.touch-controls-active .interact-toast {
-    bottom: 204px;
+    bottom: 186px;
     font-size: 0.78rem;
     padding: 5px 12px;
   }
 
   .dialogue-box {
-    bottom: 162px;
+    bottom: 146px;
     padding: 12px 14px;
     gap: 10px;
   }
@@ -1109,7 +1136,7 @@ body.touch-controls-active .rpg-btn-sm {
   }
 
   .battle-overlay {
-    padding: 8px;
+    padding: 6px;
   }
 
   .battle-top-bars {
@@ -1124,41 +1151,85 @@ body.touch-controls-active .rpg-btn-sm {
   }
 
   .battle-unit-card {
-    width: calc(50% - 4px);
-    padding: 7px 9px;
+    width: calc(50% - 3px);
+    padding: 5px 8px;
+  }
+
+  .battle-unit-card .rpg-title {
+    font-size: 0.78rem !important;
+  }
+
+  .battle-bottom-dock {
+    gap: 6px;
+  }
+
+  .battle-actions-grid {
+    padding: 4px;
+    gap: 4px;
   }
 
   .battle-actions-grid .rpg-btn {
-    min-height: 46px;
-    padding: 8px 10px;
-    font-size: 0.86rem;
+    min-height: 38px;
+    padding: 5px 7px;
+    font-size: 0.76rem;
   }
 
   .battle-log-box {
-    max-height: 92px;
-    font-size: 0.92rem;
+    max-height: 54px;
+    padding: 4px 7px;
+    font-size: 0.78rem;
+    line-height: 1.22;
   }
 }
 
 /* Mobile Landscape Layout (short viewport height) */
 @media (max-height: 540px) and (pointer: coarse), (max-height: 500px) {
   .menu-screen {
-    justify-content: flex-start;
-    padding: 12px;
+    justify-content: center;
+    padding: 8px 12px;
   }
 
   .game-logo-wrap {
-    margin-bottom: 8px;
-    padding: 4px 14px;
+    margin-bottom: 6px;
+    padding: 2px 14px;
+  }
+
+  .game-logo {
+    font-size: 1.55rem;
+  }
+
+  .game-subtitle {
+    font-size: 0.76rem;
+    margin-top: 2px;
   }
 
   .menu-card {
-    padding: 14px;
-    gap: 7px;
+    width: min(560px, 94vw);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .save-preview-banner {
+    grid-column: 1 / -1;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    margin-bottom: 0;
+  }
+
+  #btn-delete-save {
+    grid-column: 1 / -1;
+  }
+
+  .menu-card .rpg-btn {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
   }
 
   .hud-top {
-    top: 6px;
+    top: 5px;
     left: 6px;
     right: 6px;
     gap: 8px;
@@ -1166,15 +1237,15 @@ body.touch-controls-active .rpg-btn-sm {
   }
 
   .hud-player-card {
-    min-width: 190px;
-    max-width: 260px;
+    min-width: 175px;
+    max-width: 245px;
     flex: 0 1 auto;
-    padding: 5px 8px;
+    padding: 4px 7px;
   }
 
   .hud-portrait {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .hud-location-card {
@@ -1188,95 +1259,123 @@ body.touch-controls-active .rpg-btn-sm {
   }
 
   .hud-minimap-box {
-    width: 128px;
+    width: 114px;
     padding: 4px;
   }
 
   .mobile-joystick-zone {
-    width: 118px;
-    height: 118px;
-    bottom: 8px;
-    left: max(8px, env(safe-area-inset-left));
+    width: 112px;
+    height: 112px;
+    bottom: 6px;
+    left: max(6px, env(safe-area-inset-left));
   }
 
   .mobile-joystick-base {
-    width: 96px;
-    height: 96px;
+    width: 92px;
+    height: 92px;
   }
 
   .mobile-joystick-knob {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
 
   .mobile-action-wrap {
-    bottom: 14px;
-    right: max(12px, env(safe-area-inset-right));
+    bottom: 12px;
+    right: max(10px, env(safe-area-inset-right));
   }
 
   .mobile-action-btn {
-    width: 74px;
-    height: 74px;
+    width: 72px;
+    height: 72px;
   }
 
   body.touch-controls-active .hud-bottom {
-    bottom: 8px;
-    left: 134px;
-    right: 102px;
+    bottom: 6px;
+    left: 124px;
+    right: 96px;
     justify-content: center;
   }
 
   body.touch-controls-active .hud-actions {
     gap: 4px;
-    padding: 4px 6px;
+    padding: 4px 5px;
   }
 
   body.touch-controls-active .rpg-btn-sm {
     min-height: 36px;
-    padding: 5px 9px;
+    padding: 5px 8px;
     font-size: 0.72rem;
   }
 
   body.touch-controls-active .interact-toast {
-    bottom: 58px;
+    bottom: 54px;
   }
 
   .dialogue-box {
-    bottom: 58px;
-    padding: 10px 12px;
+    bottom: 54px;
+    padding: 9px 12px;
   }
 
   .battle-overlay {
-    padding: 6px 8px;
+    padding: 5px 7px;
+  }
+
+  .battle-top-bars {
+    gap: 8px;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .battle-top-bars > div:nth-child(2) {
+    order: 0;
+    width: auto;
+    padding: 4px 9px !important;
+    font-size: 0.72rem;
+  }
+
+  .battle-unit-card {
+    width: min(230px, 34vw);
+    padding: 4px 8px;
+  }
+
+  .battle-unit-card .rpg-title {
+    font-size: 0.78rem !important;
+  }
+
+  .battle-unit-card .bar-wrap {
+    height: 10px;
+    margin-bottom: 3px !important;
+  }
+
+  .battle-unit-card .bar-label {
+    font-size: 0.6rem;
+    line-height: 9px;
   }
 
   .battle-bottom-dock {
-    grid-template-columns: 1fr 240px;
-    gap: 8px;
+    grid-template-columns: 1fr 245px;
+    gap: 6px;
     align-items: end;
   }
 
   .battle-log-box {
-    max-height: 58px;
-    padding: 5px 8px;
-    font-size: 0.82rem;
-    line-height: 1.25;
+    max-height: 50px;
+    padding: 4px 7px;
+    font-size: 0.76rem;
+    line-height: 1.2;
   }
 
   .battle-actions-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 5px;
-    gap: 5px;
+    padding: 4px;
+    gap: 4px;
   }
 
   .battle-actions-grid .rpg-btn {
-    min-height: 44px;
-    padding: 5px 6px;
-    font-size: 0.76rem;
+    min-height: 40px;
+    padding: 4px 5px;
+    font-size: 0.72rem;
     line-height: 1.1;
-  }
-
-  .battle-unit-card {
-    padding: 5px 8px;
   }
 }
