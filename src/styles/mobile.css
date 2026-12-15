@@ -1,0 +1,399 @@
+html.is-touch,
+html.is-touch body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  background: #0b1230;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html.is-touch #game-shell {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+html.is-touch #phaser-container canvas {
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+#start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: radial-gradient(circle at center, #182348 0%, #0b1230 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #e8c872;
+  font-family: 'Cinzel', Georgia, serif;
+  text-align: center;
+  padding: 20px;
+}
+
+#start-screen h1 {
+  font-size: clamp(1.5rem, 6vh, 2.4rem);
+  letter-spacing: 0.08em;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+
+#start-btn {
+  padding: 14px 28px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 18px;
+  min-height: 48px;
+  background: linear-gradient(180deg, #8c6223 0%, #5b3d12 100%);
+  color: #fff6dc;
+  border: 2px solid #f4d37a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#rotate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #0b1230;
+  color: #e8c872;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+@media (orientation: portrait) {
+  html.is-touch #rotate {
+    display: flex;
+  }
+}
+
+#fs-btn {
+  position: fixed;
+  top: 6px;
+  right: 6px;
+  z-index: 900;
+  width: 36px;
+  height: 36px;
+  opacity: 0.65;
+  background: #0b1230;
+  color: #e8c872;
+  border: 1px solid #c9a24a;
+  border-radius: 6px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+@media (max-height: 500px) and (pointer: coarse) {
+  html.is-touch .rpg-btn {
+    min-height: 44px;
+    font-size: clamp(11px, 3vh, 15px);
+  }
+
+  /* Main Menu & Character Select */
+  html.is-touch .menu-screen {
+    justify-content: center;
+    padding: 6px 12px;
+  }
+
+  html.is-touch .game-logo-wrap {
+    margin-bottom: 4px;
+    padding: 2px 12px;
+  }
+
+  html.is-touch .game-logo {
+    font-size: clamp(18px, 5.5vh, 26px);
+  }
+
+  html.is-touch .game-subtitle {
+    font-size: clamp(10px, 2.5vh, 13px);
+    margin-top: 1px;
+  }
+
+  html.is-touch .menu-card {
+    width: min(580px, 94vw);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  html.is-touch .save-preview-banner,
+  html.is-touch #btn-delete-save {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  html.is-touch .save-preview-banner {
+    padding: 4px 8px;
+    font-size: clamp(10px, 2.7vh, 13px);
+  }
+
+  html.is-touch .char-select-panel {
+    width: 96vw;
+    max-height: 94dvh;
+    padding: 8px 12px;
+  }
+
+  html.is-touch .char-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 6px 0;
+  }
+
+  html.is-touch .char-card {
+    padding: 8px;
+    gap: 4px;
+  }
+
+  html.is-touch .char-portrait {
+    width: 40px;
+    height: 40px;
+  }
+
+  html.is-touch .char-sprite-preview {
+    transform: scale(0.9);
+  }
+
+  html.is-touch .stat-grid {
+    font-size: clamp(10px, 2.5vh, 13px);
+    padding: 4px 6px;
+    gap: 3px;
+  }
+
+  html.is-touch .name-input-row {
+    margin-top: 4px;
+    padding-top: 6px;
+    gap: 8px;
+  }
+
+  /* Exploration HUD */
+  html.is-touch .hud-top {
+    top: 4px;
+    left: 6px;
+    right: 48px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  html.is-touch .hud-player-card {
+    min-width: 170px;
+    max-width: 235px;
+    padding: 4px 7px;
+    gap: 6px;
+  }
+
+  html.is-touch .hud-portrait {
+    width: 34px;
+    height: 34px;
+  }
+
+  html.is-touch .hud-name-row {
+    font-size: clamp(10px, 2.7vh, 13px);
+  }
+
+  html.is-touch .hud-location-card {
+    order: 0;
+    width: auto;
+    padding: 4px 10px;
+  }
+
+  html.is-touch .hud-location-title {
+    font-size: clamp(10px, 2.8vh, 14px);
+  }
+
+  html.is-touch .hud-location-sub {
+    display: none;
+  }
+
+  html.is-touch .hud-minimap-box {
+    width: 110px;
+    padding: 4px;
+  }
+
+  html.is-touch .mobile-joystick-zone {
+    width: 112px;
+    height: 112px;
+    bottom: 6px;
+    left: max(6px, env(safe-area-inset-left));
+  }
+
+  html.is-touch .mobile-joystick-base {
+    width: 92px;
+    height: 92px;
+  }
+
+  html.is-touch .mobile-joystick-knob {
+    width: 38px;
+    height: 38px;
+  }
+
+  html.is-touch .mobile-action-wrap {
+    bottom: 10px;
+    right: max(10px, env(safe-area-inset-right));
+  }
+
+  html.is-touch .mobile-action-btn {
+    width: 72px;
+    height: 72px;
+  }
+
+  html.is-touch .hud-bottom {
+    bottom: 6px;
+    left: 122px;
+    right: 94px;
+    justify-content: center;
+  }
+
+  html.is-touch .hud-actions {
+    gap: 4px;
+    padding: 4px 5px;
+    flex-wrap: nowrap;
+  }
+
+  html.is-touch .hud-actions .rpg-btn-sm {
+    min-height: 44px;
+    padding: 4px 8px;
+    font-size: clamp(10px, 2.6vh, 12px);
+    white-space: nowrap;
+  }
+
+  html.is-touch .interact-toast {
+    bottom: 60px;
+    font-size: clamp(10px, 2.8vh, 13px);
+    padding: 4px 10px;
+  }
+
+  /* Dialogue, Modals & Map */
+  html.is-touch .dialogue-box {
+    bottom: 58px;
+    max-height: 48dvh;
+    overflow-y: auto;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  html.is-touch .dialogue-portrait {
+    width: 52px;
+    height: 52px;
+  }
+
+  html.is-touch .dialogue-text {
+    font-size: clamp(12px, 3vh, 16px);
+    margin-bottom: 8px;
+  }
+
+  html.is-touch .modal-backdrop {
+    padding: 6px;
+  }
+
+  html.is-touch .modal-box {
+    max-height: 94dvh;
+    padding: 10px 14px;
+  }
+
+  html.is-touch .modal-header {
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+
+  html.is-touch .world-map-stage {
+    max-height: 54dvh;
+    width: auto;
+    margin: 0 auto;
+  }
+
+  /* Battle Screen Grid Layout */
+  html.is-touch #battle-hud-overlay.battle-overlay {
+    display: grid;
+    height: 100%;
+    padding: 6px;
+    gap: 6px;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1.3fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'top  top  top'
+      '.    .    .'
+      'dock dock dock';
+  }
+
+  html.is-touch .battle-top-bars {
+    grid-area: top;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-right: 40px;
+  }
+
+  html.is-touch .battle-top-bars > div:nth-child(2) {
+    order: 0;
+    width: auto;
+    padding: 4px 8px !important;
+    font-size: clamp(10px, 2.5vh, 12px);
+  }
+
+  html.is-touch .battle-unit-card {
+    width: min(230px, 32vw);
+    padding: 4px 8px;
+  }
+
+  html.is-touch .battle-unit-card .rpg-title {
+    font-size: clamp(10px, 2.8vh, 14px) !important;
+  }
+
+  html.is-touch .battle-unit-card .bar-wrap {
+    height: 10px;
+    margin-bottom: 3px !important;
+  }
+
+  html.is-touch .battle-unit-card .bar-label {
+    font-size: clamp(8px, 2.2vh, 11px);
+    line-height: 9px;
+  }
+
+  html.is-touch .battle-bottom-dock {
+    grid-area: dock;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  html.is-touch .battle-actions-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 4px;
+    gap: 4px;
+  }
+
+  html.is-touch .battle-actions-grid .rpg-btn {
+    min-height: 44px;
+    padding: 4px 5px;
+    font-size: clamp(10px, 2.8vh, 14px);
+    line-height: 1.1;
+  }
+
+  html.is-touch .battle-log-box {
+    max-height: 54px;
+    height: 54px;
+    padding: 4px 8px;
+    overflow-y: auto;
+    touch-action: pan-y;
+    font-size: clamp(10px, 2.7vh, 13px);
+    line-height: 1.25;
+  }
+}
