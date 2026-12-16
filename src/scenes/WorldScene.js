@@ -11,7 +11,7 @@ import {
 import { NPCS } from '../data/npcs.js';
 import { PUZZLES } from '../data/puzzles.js';
 import { INVESTIGATION_OBJECTS } from '../data/investigation.js';
-import { getEnemyDef, BOSS_KEYS } from '../data/enemies.js';
+import { getEnemyDef, BOSS_KEYS, HI_RES_DIRECTIONAL_ENEMIES } from '../data/enemies.js';
 import { SaveSystem } from '../systems/SaveSystem.js';
 import { AudioManager } from '../systems/AudioManager.js';
 import { ModalManager } from '../ui/ModalManager.js';
@@ -22,19 +22,12 @@ const DIRECTIONAL_NPCS = new Set([
   'blacksmith',
   'village_elder',
   'merchant',
+  'village_guard',
   'lost_ranger',
   'mountain_hermit',
   'fisherman',
   'royal_spirit',
   'royal_librarian',
-]);
-
-const HI_RES_DIRECTIONAL_ENEMIES = new Set([
-  'forest_goblin',
-  'river_serpent',
-  'water_wraith',
-  'giant_crab',
-  'royal_guard',
 ]);
 
 export class WorldScene extends Phaser.Scene {
@@ -489,9 +482,9 @@ export class WorldScene extends Phaser.Scene {
     const ey = ty * TILE_SIZE + 16;
     const spr = this.physics.add.sprite(ex, ey, `enemy_${key}`).setDepth(ey).setCollideWorldBounds(true);
     if (isDirEnemy) {
-      spr.setScale(0.5);
-      spr.body.setSize(44, 32);
-      spr.body.setOffset(26, 56);
+      spr.setScale(isBoss ? 0.68 : 0.5);
+      spr.body.setSize(isBoss ? 48 : 44, isBoss ? 34 : 32);
+      spr.body.setOffset(isBoss ? 24 : 26, 56);
     } else if (isBoss) {
       spr.body.setSize(28, 18);
       spr.body.setOffset(18, 42);

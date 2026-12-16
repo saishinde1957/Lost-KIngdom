@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { AREA_META } from '../data/worldData.js';
-import { BOSS_KEYS } from '../data/enemies.js';
+import { BOSS_KEYS, HI_RES_DIRECTIONAL_ENEMIES } from '../data/enemies.js';
 import { ITEMS } from '../data/items.js';
 import { AudioManager } from '../systems/AudioManager.js';
 import { ModalManager } from '../ui/ModalManager.js';
@@ -37,17 +37,27 @@ export class BattleScene extends Phaser.Scene {
     this.enemyBaseX = Math.round(w * 0.73);
     this.enemyBaseY = Math.round(h * 0.59);
 
+    const isHiRes = HI_RES_DIRECTIONAL_ENEMIES.has(this.enemy.key);
+    const isBoss = BOSS_KEYS.has(this.enemy.key);
+
     this.add.ellipse(this.playerBaseX, this.playerBaseY + 56, 92, 24, 0x000000, 0.42);
-    this.add.ellipse(this.enemyBaseX, this.enemyBaseY + 54, 108, 26, 0x000000, 0.45);
+    this.add.ellipse(
+      this.enemyBaseX,
+      this.enemyBaseY + (isHiRes && isBoss ? 68 : 54),
+      isBoss ? 132 : 108,
+      26,
+      0x000000,
+      0.45
+    );
 
     this.playerSprite = this.add
       .sprite(this.playerBaseX, this.playerBaseY, this.cls.spriteKey)
       .setScale(2.8);
     this.playerSprite.play(`${this.cls.spriteKey}_battle_idle`);
 
-    const enemyScale = ['forest_goblin', 'river_serpent', 'water_wraith', 'giant_crab', 'royal_guard'].includes(this.enemy.key)
-      ? 1.6
-      : BOSS_KEYS.has(this.enemy.key)
+    const enemyScale = isHiRes
+      ? (isBoss ? 1.95 : 1.6)
+      : isBoss
         ? 2.8
         : 3.2;
     this.enemySprite = this.add

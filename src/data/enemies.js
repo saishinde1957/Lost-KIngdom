@@ -317,6 +317,22 @@ export const BOSS_KEYS = new Set([
   'fallen_king',
 ]);
 
+export const HI_RES_DIRECTIONAL_ENEMIES = new Set([
+  'forest_goblin',
+  'river_serpent',
+  'water_wraith',
+  'giant_crab',
+  'royal_guard',
+  'stone_golem',
+  'ice_wraith',
+  'mountain_wolf',
+  'corrupted_knight',
+  'dark_mage',
+  'forest_guardian',
+  'mountain_guardian',
+  'fallen_king',
+]);
+
 export const BOSS_REWARDS = {
   forest_guardian: 'Forest Sigil',
   mountain_guardian: 'Mountain Core',

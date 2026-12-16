@@ -109,25 +109,109 @@ function writePngRgba(filePath, width, height, data) {
   fs.writeFileSync(filePath, png);
 }
 
-function stripMagentaAndSegment(img) {
+function isMagentaBgPixel(r, g, b) {
+  const minRB = Math.min(r, b);
+  return r >= 150 && b >= 145 && g <= 125 && minRB - g >= 45 && Math.abs(r - b) <= 85;
+}
+
+function stripMagentaAndSegment(img, {
+  padRowTo3 = false,
+  xMinRatio = 0.16,
+  xMaxRatio = 0.84,
+  floodFillBg = false,
+} = {}) {
   const { width, height, data } = img;
-  const xMin = Math.round(width * 0.16);
-  const xMax = Math.round(width * 0.84);
-  // 1. Chroma key magenta background & clean bottom-right sparkle zone
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4;
-      if (x > xMax || x < xMin) {
-        data[i + 3] = 0;
-        continue;
+  const xMin = Math.round(width * xMinRatio);
+  const xMax = Math.round(width * xMaxRatio);
+  const wmX = Math.round(width * 0.85);
+  const wmY = Math.round(height * 0.72);
+
+  // 1. Chroma key magenta background & clean margins / bottom-right sparkle zone
+  if (floodFillBg) {
+    const bgMask = new Uint8Array(width * height);
+    const q = new Int32Array(width * height);
+    let qh = 0;
+    let qt = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const idx = y * width + x;
+        const inMargin = x < xMin || x > xMax || (x >= wmX && y >= wmY);
+        const onBorder = y === 0 || y === height - 1;
+        if (inMargin || (onBorder && isMagentaBgPixel(data[idx * 4], data[idx * 4 + 1], data[idx * 4 + 2]))) {
+          bgMask[idx] = 1;
+          q[qt++] = idx;
+        }
       }
+    }
+    while (qh < qt) {
+      const idx = q[qh++];
+      const x = idx % width;
+      const y = (idx / width) | 0;
+      const pushIfBg = (nIdx) => {
+        if (bgMask[nIdx]) return;
+        const i = nIdx * 4;
+        if (isMagentaBgPixel(data[i], data[i + 1], data[i + 2])) {
+          bgMask[nIdx] = 1;
+          q[qt++] = nIdx;
+        }
+      };
+      if (x > 0) pushIfBg(idx - 1);
+      if (x < width - 1) pushIfBg(idx + 1);
+      if (y > 0) pushIfBg(idx - width);
+      if (y < height - 1) pushIfBg(idx + width);
+    }
+
+    // Also clear large enclosed pure-magenta background cutouts (e.g. between spear/shield and body)
+    // without punching holes in small interior magenta eyes, gems, or glowing runes.
+    const pocketVisited = new Uint8Array(width * height);
+    for (let idx = 0; idx < width * height; idx++) {
+      if (bgMask[idx] || pocketVisited[idx]) continue;
+      const i = idx * 4;
       const r = data[i];
       const g = data[i + 1];
       const b = data[i + 2];
-      const minRB = Math.min(r, b);
-      // Vivid magenta background or bright magenta fringe
-      if (r >= 150 && b >= 145 && g <= 125 && minRB - g >= 45 && Math.abs(r - b) <= 85) {
-        data[i + 3] = 0;
+      if (!(r >= 240 && b >= 240 && g <= 25 && Math.abs(r - b) <= 20)) continue;
+
+      const comp = [];
+      let ch = 0;
+      pocketVisited[idx] = 1;
+      comp.push(idx);
+      while (ch < comp.length) {
+        const cur = comp[ch++];
+        const cx = cur % width;
+        const cy = (cur / width) | 0;
+        const tryAdd = (nIdx) => {
+          if (bgMask[nIdx] || pocketVisited[nIdx]) return;
+          const ni = nIdx * 4;
+          if (isMagentaBgPixel(data[ni], data[ni + 1], data[ni + 2])) {
+            pocketVisited[nIdx] = 1;
+            comp.push(nIdx);
+          }
+        };
+        if (cx > 0) tryAdd(cur - 1);
+        if (cx < width - 1) tryAdd(cur + 1);
+        if (cy > 0) tryAdd(cur - width);
+        if (cy < height - 1) tryAdd(cur + width);
+      }
+      if (comp.length >= 16) {
+        for (const pIdx of comp) bgMask[pIdx] = 1;
+      }
+    }
+
+    for (let idx = 0; idx < width * height; idx++) {
+      if (bgMask[idx]) data[idx * 4 + 3] = 0;
+    }
+  } else {
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        if (x > xMax || x < xMin) {
+          data[i + 3] = 0;
+          continue;
+        }
+        if (isMagentaBgPixel(data[i], data[i + 1], data[i + 2])) {
+          data[i + 3] = 0;
+        }
       }
     }
   }
@@ -135,7 +219,7 @@ function stripMagentaAndSegment(img) {
   // 2. Despill any remaining 1px anti-aliased edge pixels next to transparent pixels
   const copy = new Uint8Array(data);
   for (let y = 1; y < height - 1; y++) {
-    for (let x = 450; x < 2250; x++) {
+    for (let x = xMin; x <= xMax; x++) {
       const i = (y * width + x) * 4;
       if (copy[i + 3] === 0) continue;
       let hasTransNeighbor = false;
@@ -164,7 +248,7 @@ function stripMagentaAndSegment(img) {
   const rowHasPx = new Uint8Array(height);
   for (let y = 0; y < height; y++) {
     let count = 0;
-    for (let x = 450; x < 2250; x++) {
+    for (let x = xMin; x <= xMax; x++) {
       if (data[(y * width + x) * 4 + 3] > 0) count++;
     }
     if (count > 8) rowHasPx[y] = 1;
@@ -190,7 +274,7 @@ function stripMagentaAndSegment(img) {
   const sprites = [];
   for (const [y0, y1] of rowBands) {
     const colHasPx = new Uint8Array(width);
-    for (let x = 450; x < 2250; x++) {
+    for (let x = xMin; x <= xMax; x++) {
       let count = 0;
       for (let y = y0; y <= y1; y++) {
         if (data[(y * width + x) * 4 + 3] > 0) count++;
@@ -200,7 +284,7 @@ function stripMagentaAndSegment(img) {
     const colBands = [];
     let cIn = false;
     let cStart = 0;
-    for (let x = 450; x < 2250; x++) {
+    for (let x = xMin; x <= xMax; x++) {
       if (colHasPx[x] && !cIn) {
         cIn = true;
         cStart = x;
@@ -208,6 +292,10 @@ function stripMagentaAndSegment(img) {
         cIn = false;
         if (x - cStart > 40) colBands.push([cStart, x - 1]);
       }
+    }
+    if (cIn && xMax - cStart > 40) colBands.push([cStart, xMax]);
+    if (padRowTo3 && colBands.length === 2) {
+      colBands.push([...colBands[1]]);
     }
     if (colBands.length !== 3) {
       throw new Error(`Expected 3 col bands in row ${y0}-${y1}, found ${colBands.length}`);
@@ -309,6 +397,10 @@ function resampleSpriteTo48(img, box, targetScale, dxOffset = 0, dyOffset = 0, o
         const ry = dstW - 1 - dx;
         tx = Math.round((fSize - dstH) / 2) + rx;
         ty = fSize - 2 - dstW + Math.floor(ry * 0.75) + Math.round(fSize / 12);
+      } else if (opts.flattenGround) {
+        // Collapse quadruped pose flat onto ground
+        const flatBottom = footAnchorY + dyOffset;
+        ty = flatBottom - Math.round((footLocalY - dy) * 0.48);
       }
 
       if (tx < 0 || tx >= fSize || ty < 0 || ty >= fSize) continue;
@@ -472,8 +564,9 @@ const MERCHANT_ONLY = process.argv.includes('--merchant') || NPC_ARG === 'mercha
 const RANGER_ONLY = process.argv.includes('--ranger') || NPC_ARG === 'lost_ranger';
 const HERMIT_ONLY = process.argv.includes('--hermit') || NPC_ARG === 'mountain_hermit';
 const BATCH_NEW = process.argv.includes('--new-entities');
+const BATCH_WAVE2 = process.argv.includes('--wave2');
 
-const SOURCES = (BLACKSMITH_ONLY || ELDER_ONLY || MERCHANT_ONLY || RANGER_ONLY || HERMIT_ONLY || BATCH_NEW || NPC_ARG)
+const SOURCES = (BLACKSMITH_ONLY || ELDER_ONLY || MERCHANT_ONLY || RANGER_ONLY || HERMIT_ONLY || BATCH_NEW || BATCH_WAVE2 || NPC_ARG)
   ? []
   : [
       { cls: 'warrior', file: 'Warrior_character_sprite_sheet_4dbc4cb2.png' },
@@ -588,9 +681,14 @@ for (const { cls, file } of SOURCES) {
   console.log(`Processed ${cls}: 192x384 sheet (48x48 frames) + 64x64 portrait.`);
 }
 
-function importNpcCharacterSheet(npcKey, file, { keepDownHand = true, sideWalkCols = [0, 1, 0, 2] } = {}) {
+function importNpcCharacterSheet(npcKey, file, {
+  keepDownHand = true,
+  keepUpHand = false,
+  sideWalkCols = [0, 1, 0, 2],
+  segOpts = {},
+} = {}) {
   const img = readPngRgba(path.join(SRC_DIR, file));
-  const grid = stripMagentaAndSegment(img); // [down, left, right, up] x [stand, walk1, walk2]
+  const grid = stripMagentaAndSegment(img, segOpts); // [down, left, right, up] x [stand, walk1, walk2]
   const maxH = Math.max(...grid.flat().map((b) => b.h));
   const targetPxH = 42;
   const footAnchorY = 45;
@@ -628,7 +726,7 @@ function importNpcCharacterSheet(npcKey, file, { keepDownHand = true, sideWalkCo
   };
 
   mkRow(down, 0, { keepHand: keepDownHand });
-  mkRow(up, 1);
+  mkRow(up, 1, { keepHand: keepUpHand });
   mkRow(left, 2, { cols: sideWalkCols });
   mkRow(right, 3, { cols: sideWalkCols });
 
@@ -646,11 +744,20 @@ const NPC_SOURCES = {
   fisherman: 'Pixel_art_fisherman_sprite_sheet_ad798ee6_2K.png',
   royal_spirit: 'Pixel_art_character_sprite_sheet_d4c9b57c_2K.png',
   royal_librarian: 'Pixel_art_librarian_character_sp\u2026_b4abb7b2_2K.png',
+  village_guard: 'village guard.png',
 };
 
-function importEnemySheet(enemyKey, file, { frameSize = 96, targetPxH = 74, footAnchorY = 88, mirrorDownLegs = true, slashColors = [[255, 232, 165], [235, 165, 68], [175, 105, 35]] } = {}) {
+function importEnemySheet(enemyKey, file, {
+  frameSize = 96,
+  targetPxH = 74,
+  footAnchorY = 88,
+  mirrorDownLegs = true,
+  defeatFlatten = false,
+  slashColors = [[255, 232, 165], [235, 165, 68], [175, 105, 35]],
+  segOpts = {},
+} = {}) {
   const img = readPngRgba(path.join(SRC_DIR, file));
-  const grid = stripMagentaAndSegment(img); // [down, left, right, up] x [stand, walk1, walk2]
+  const grid = stripMagentaAndSegment(img, segOpts); // [down, left, right, up] x [stand, walk1, walk2]
   const maxH = Math.max(...grid.flat().map((b) => b.h));
   const maxW = Math.max(...grid.flat().map((b) => b.w));
   const scale = Math.min(targetPxH / maxH, (frameSize - 8) / maxW);
@@ -737,11 +844,14 @@ function importEnemySheet(enemyKey, file, { frameSize = 96, targetPxH = 74, foot
   ].forEach((f, cIdx) => blitFrame(sheet, sheetW, f, cIdx * frameSize, 6 * frameSize, frameSize));
 
   // Row 7: defeat
+  const defeatPoseOpts = defeatFlatten
+    ? { ...fOpts, flattenGround: true }
+    : { ...fOpts, rotate90: true };
   [
     resampleSpriteTo48(img, left[0], scale, 3, 0, { ...fOpts, hurtTint: true }),
     resampleSpriteTo48(img, left[0], scale, 0, 5, { ...fOpts, alphaMul: 0.85 }),
-    resampleSpriteTo48(img, left[0], scale, 0, 0, { ...fOpts, rotate90: true, alphaMul: 0.85 }),
-    resampleSpriteTo48(img, left[0], scale, 0, 2, { ...fOpts, rotate90: true, alphaMul: 0.55 }),
+    resampleSpriteTo48(img, left[0], scale, 0, defeatFlatten ? 2 : 0, { ...defeatPoseOpts, alphaMul: 0.85 }),
+    resampleSpriteTo48(img, left[0], scale, 0, defeatFlatten ? 3 : 2, { ...defeatPoseOpts, alphaMul: 0.55 }),
   ].forEach((f, cIdx) => blitFrame(sheet, sheetW, f, cIdx * frameSize, 7 * frameSize, frameSize));
 
   writePngRgba(path.resolve('public/assets/sprites/enemies', `${enemyKey}.png`), sheetW, sheetH, sheet);
@@ -772,6 +882,14 @@ if (BATCH_NEW || NPC_ARG === 'royal_spirit' || process.argv.includes('--all')) {
 if (BATCH_NEW || NPC_ARG === 'royal_librarian' || process.argv.includes('--all')) {
   importNpcCharacterSheet('royal_librarian', NPC_SOURCES.royal_librarian, { keepDownHand: true, sideWalkCols: [1, 2, 1, 2] });
 }
+if (BATCH_WAVE2 || NPC_ARG === 'village_guard' || process.argv.includes('--all')) {
+  importNpcCharacterSheet('village_guard', NPC_SOURCES.village_guard, {
+    keepDownHand: true,
+    keepUpHand: true,
+    sideWalkCols: [1, 2, 1, 2],
+    segOpts: { padRowTo3: true, floodFillBg: true, xMinRatio: 0.14, xMaxRatio: 0.85 },
+  });
+}
 if (BATCH_NEW || process.argv.includes('--goblin') || process.argv.includes('--all')) {
   importEnemySheet('forest_goblin', 'Pixel_art_goblin_character_sprite_2c2cbbf9_2K.png');
 }
@@ -799,5 +917,64 @@ if (BATCH_NEW || process.argv.includes('--guard') || process.argv.includes('--al
     footAnchorY: 92,
     slashColors: [[235, 248, 255], [120, 195, 255], [55, 115, 210]],
     mirrorDownLegs: true,
+  });
+}
+if (BATCH_WAVE2 || process.argv.includes('--all')) {
+  importEnemySheet('stone_golem', 'Stone_golem_sprite_sheet_design_e683027b.png', {
+    targetPxH: 82,
+    footAnchorY: 92,
+    mirrorDownLegs: false,
+    slashColors: [[255, 235, 160], [245, 155, 55], [150, 75, 25]],
+    segOpts: { floodFillBg: true, xMinRatio: 0.14, xMaxRatio: 0.85 },
+  });
+  importEnemySheet('ice_wraith', 'Pixel_art_sprite_sheet_ad91aa0e.png', {
+    targetPxH: 76,
+    footAnchorY: 90,
+    mirrorDownLegs: false,
+    slashColors: [[235, 252, 255], [120, 225, 255], [55, 145, 225]],
+    segOpts: { floodFillBg: true, xMinRatio: 0.14, xMaxRatio: 0.85 },
+  });
+  importEnemySheet('mountain_wolf', 'Pixel_art_wolf_sprite_sheet_37ee1a12.png', {
+    targetPxH: 66,
+    footAnchorY: 88,
+    mirrorDownLegs: false,
+    defeatFlatten: true,
+    slashColors: [[255, 248, 245], [235, 95, 95], [155, 35, 45]],
+    segOpts: { floodFillBg: true, xMinRatio: 0.12, xMaxRatio: 0.87 },
+  });
+  importEnemySheet('corrupted_knight', 'corrupted_knight_pixel_art_sprite_f5a3547a.png', {
+    targetPxH: 80,
+    footAnchorY: 91,
+    mirrorDownLegs: true,
+    slashColors: [[255, 200, 255], [205, 85, 245], [115, 35, 175]],
+    segOpts: { floodFillBg: true, xMinRatio: 0.14, xMaxRatio: 0.85 },
+  });
+  importEnemySheet('dark_mage', 'dark mage shet.png', {
+    targetPxH: 76,
+    footAnchorY: 90,
+    mirrorDownLegs: true,
+    slashColors: [[255, 195, 255], [195, 75, 240], [105, 25, 165]],
+    segOpts: { floodFillBg: true, xMinRatio: 0.14, xMaxRatio: 0.85 },
+  });
+  importEnemySheet('forest_guardian', 'Pixel_art_tree_giant_sprite_650b6fee.png', {
+    targetPxH: 84,
+    footAnchorY: 92,
+    mirrorDownLegs: false,
+    slashColors: [[210, 255, 190], [95, 235, 110], [45, 150, 55]],
+    segOpts: { floodFillBg: true, xMinRatio: 0.14, xMaxRatio: 0.85 },
+  });
+  importEnemySheet('mountain_guardian', 'Ice_guardian_pixel_art_sprite_038de471.png', {
+    targetPxH: 84,
+    footAnchorY: 92,
+    mirrorDownLegs: false,
+    slashColors: [[235, 252, 255], [110, 215, 255], [45, 130, 225]],
+    segOpts: { floodFillBg: true, xMinRatio: 0.14, xMaxRatio: 0.85 },
+  });
+  importEnemySheet('fallen_king', 'Pixel_art_character_sprite_sheet_0839e91a.png', {
+    targetPxH: 84,
+    footAnchorY: 92,
+    mirrorDownLegs: false,
+    slashColors: [[255, 190, 245], [225, 70, 210], [130, 25, 145]],
+    segOpts: { floodFillBg: true, xMinRatio: 0.14, xMaxRatio: 0.85 },
   });
 }

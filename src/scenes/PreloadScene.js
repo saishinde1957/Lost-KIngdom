@@ -1,24 +1,17 @@
 import Phaser from 'phaser';
-import { ENEMY_DATA, BOSS_KEYS } from '../data/enemies.js';
+import { ENEMY_DATA, BOSS_KEYS, HI_RES_DIRECTIONAL_ENEMIES } from '../data/enemies.js';
 import { NPCS } from '../data/npcs.js';
 
 const DIRECTIONAL_NPCS = new Set([
   'blacksmith',
   'village_elder',
   'merchant',
+  'village_guard',
   'lost_ranger',
   'mountain_hermit',
   'fisherman',
   'royal_spirit',
   'royal_librarian',
-]);
-
-const HI_RES_DIRECTIONAL_ENEMIES = new Set([
-  'forest_goblin',
-  'river_serpent',
-  'water_wraith',
-  'giant_crab',
-  'royal_guard',
 ]);
 
 export class PreloadScene extends Phaser.Scene {
